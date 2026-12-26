@@ -29,5 +29,5 @@ Leave the repository in a clean, compact state so the next session resumes in se
    - Update `docs/ai/DATABASE.md` or `docs/ai/ARCHITECTURE.md` only if contracts/entities changed.
 
 5. **Enforce Line Budgets**
-   - Verify line counts stay within each file's budget (`AGENTS.md` <=80, `HANDOFF.md` <=50, `TASKS.md` <=70, `CODEBASE_MAP.md` <=60, `DATABASE.md`/`DECISIONS.md` <=80, `ARCHITECTURE.md`/`REQUIREMENTS.md` <=100). Trim prose before finishing.
+   - Verify line counts stay within each file's budget (`AGENTS.md` <=80, `HANDOFF.md` <=50, `TASKS.md` <=70, `CODEBASE_MAP.md` <=60, `DATABASE.md`/`DESIGN.md`/`DECISIONS.md` <=80, `ARCHITECTURE.md`/`REQUIREMENTS.md` <=100). Trim prose before finishing.
    - Output a <=5-line summary of the handoff state.

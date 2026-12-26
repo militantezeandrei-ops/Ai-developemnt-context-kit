@@ -1,6 +1,6 @@
 {
   "name": "ai-development-context-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": "militantezeandrei-ops/Ai-developemnt-context-kit",
   "defaultBranch": "main",
   "defaultProfile": "core",
@@ -27,14 +27,26 @@
       ]
     },
     "frontend": {
-      "description": "Core kit + frontend UI workflow skill.",
+      "description": "Core kit + DESIGN.md + web UI skill (anti-slop, layout, and motion references).",
       "extends": "core",
       "files": [
-        { "src": "skills/frontend-ui/SKILL.md", "dest": ".agents/skills/frontend-ui/SKILL.md" }
+        { "src": "templates/docs-ai/DESIGN.md", "dest": "docs/ai/DESIGN.md" },
+        { "src": "skills/frontend-ui/SKILL.md", "dest": ".agents/skills/frontend-ui/SKILL.md" },
+        { "src": "skills/frontend-ui/references/layout-responsive.md", "dest": ".agents/skills/frontend-ui/references/layout-responsive.md" },
+        { "src": "skills/frontend-ui/references/animations-motion.md", "dest": ".agents/skills/frontend-ui/references/animations-motion.md" }
+      ]
+    },
+    "mobile": {
+      "description": "Core kit + DESIGN.md + mobile UI skill (native ergonomics, anti-slop, motion/gestures).",
+      "extends": "core",
+      "files": [
+        { "src": "templates/docs-ai/DESIGN.md", "dest": "docs/ai/DESIGN.md" },
+        { "src": "skills/mobile-ui/SKILL.md", "dest": ".agents/skills/mobile-ui/SKILL.md" },
+        { "src": "skills/mobile-ui/references/mobile-motion-layout.md", "dest": ".agents/skills/mobile-ui/references/mobile-motion-layout.md" }
       ]
     },
     "backend": {
-      "description": "Core kit + database context template and database change skill.",
+      "description": "Core kit + DATABASE.md + database change skill.",
       "extends": "core",
       "files": [
         { "src": "templates/docs-ai/DATABASE.md", "dest": "docs/ai/DATABASE.md" },
@@ -42,12 +54,15 @@
       ]
     },
     "fullstack": {
-      "description": "Core kit + database context, database change skill, and frontend UI skill.",
+      "description": "Core kit + DATABASE.md + DESIGN.md + database change and web UI skills.",
       "extends": "core",
       "files": [
         { "src": "templates/docs-ai/DATABASE.md", "dest": "docs/ai/DATABASE.md" },
+        { "src": "templates/docs-ai/DESIGN.md", "dest": "docs/ai/DESIGN.md" },
         { "src": "skills/database-change/SKILL.md", "dest": ".agents/skills/database-change/SKILL.md" },
-        { "src": "skills/frontend-ui/SKILL.md", "dest": ".agents/skills/frontend-ui/SKILL.md" }
+        { "src": "skills/frontend-ui/SKILL.md", "dest": ".agents/skills/frontend-ui/SKILL.md" },
+        { "src": "skills/frontend-ui/references/layout-responsive.md", "dest": ".agents/skills/frontend-ui/references/layout-responsive.md" },
+        { "src": "skills/frontend-ui/references/animations-motion.md", "dest": ".agents/skills/frontend-ui/references/animations-motion.md" }
       ]
     }
   },

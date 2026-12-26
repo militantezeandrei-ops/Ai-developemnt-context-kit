@@ -4,7 +4,8 @@ set -eu
 # Apply the AI Development Context Kit to a new or existing project (Antigravity-ready).
 # Remote one-liner:
 #   curl -fsSL https://raw.githubusercontent.com/militantezeandrei-ops/Ai-developemnt-context-kit/main/scripts/apply.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/militantezeandrei-ops/Ai-developemnt-context-kit/main/scripts/apply.sh | sh -s -- --profile fullstack
+#   curl -fsSL https://raw.githubusercontent.com/militantezeandrei-ops/Ai-developemnt-context-kit/main/scripts/apply.sh | sh -s -- --profile mobile
+#   curl -fsSL https://raw.githubusercontent.com/militantezeandrei-ops/Ai-developemnt-context-kit/main/scripts/apply.sh | sh -s -- --profile backend,mobile
 
 REPO_SLUG="militantezeandrei-ops/Ai-developemnt-context-kit"
 PROFILE="${AI_KIT_PROFILE:-core}"
@@ -20,7 +21,8 @@ usage() {
 Usage: apply.sh [options]
 
 Options:
-  -p, --profile <name>   Profile: core (default), fullstack, backend, frontend
+  -p, --profile <list>   Profile(s): core (default), frontend, mobile, backend, fullstack
+                         Combine with commas, e.g. --profile backend,mobile
   -t, --target <dir>     Target project directory (default: current directory)
   -r, --ref <git-ref>    GitHub branch or tag when fetching remotely (default: main)
       --include-claude   Also install CLAUDE.md (@AGENTS.md pointer)
@@ -77,20 +79,42 @@ if [ "$LIST_PROFILES" -eq 1 ]; then
   cat <<'EOF'
 Available profiles:
   - core       Minimal stack-agnostic kit for maximum token efficiency
-  - frontend   Core kit + frontend UI workflow skill
-  - backend    Core kit + database context template and database change skill
-  - fullstack  Core kit + database context, database change skill, and frontend UI skill
+  - frontend   Core kit + DESIGN.md + web UI skill (anti-slop, layout, motion references)
+  - mobile     Core kit + DESIGN.md + mobile UI skill (native ergonomics, anti-slop, motion)
+  - backend    Core kit + DATABASE.md + database change skill
+  - fullstack  Core kit + DATABASE.md + DESIGN.md + database change and web UI skills
+  Tip: Combine profiles with commas, e.g. --profile backend,mobile
 EOF
   exit 0
 fi
 
-case "$PROFILE" in
-  core|fullstack|backend|frontend) ;;
-  *)
-    printf "Error: unknown profile '%s'. Valid: core, fullstack, backend, frontend\n" "$PROFILE" >&2
-    exit 1
-    ;;
-esac
+# Validate comma-separated profiles and set feature flags
+WANT_FRONTEND=0
+WANT_MOBILE=0
+WANT_BACKEND=0
+
+OLD_IFS="$IFS"
+IFS=","
+for raw_p in $PROFILE; do
+  p=$(printf '%s' "$raw_p" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+  [ -z "$p" ] && continue
+  case "$p" in
+    core) ;;
+    frontend) WANT_FRONTEND=1 ;;
+    mobile) WANT_MOBILE=1 ;;
+    backend) WANT_BACKEND=1 ;;
+    fullstack)
+      WANT_BACKEND=1
+      WANT_FRONTEND=1
+      ;;
+    *)
+      IFS="$OLD_IFS"
+      printf "Error: unknown profile '%s'. Valid: core, frontend, mobile, backend, fullstack\n" "$p" >&2
+      exit 1
+      ;;
+  esac
+done
+IFS="$OLD_IFS"
 
 # Detect local clone vs remote piped execution
 LOCAL_ROOT=""
@@ -194,21 +218,25 @@ install_file "skills/debug-issue/SKILL.md" ".agents/skills/debug-issue/SKILL.md"
 install_file "skills/testing/SKILL.md" ".agents/skills/testing/SKILL.md"
 install_file "skills/session-handoff/SKILL.md" ".agents/skills/session-handoff/SKILL.md"
 
-# Profile extensions
-case "$PROFILE" in
-  frontend)
-    install_file "skills/frontend-ui/SKILL.md" ".agents/skills/frontend-ui/SKILL.md"
-    ;;
-  backend)
-    install_file "templates/docs-ai/DATABASE.md" "docs/ai/DATABASE.md"
-    install_file "skills/database-change/SKILL.md" ".agents/skills/database-change/SKILL.md"
-    ;;
-  fullstack)
-    install_file "templates/docs-ai/DATABASE.md" "docs/ai/DATABASE.md"
-    install_file "skills/database-change/SKILL.md" ".agents/skills/database-change/SKILL.md"
-    install_file "skills/frontend-ui/SKILL.md" ".agents/skills/frontend-ui/SKILL.md"
-    ;;
-esac
+if [ "$WANT_BACKEND" -eq 1 ]; then
+  install_file "templates/docs-ai/DATABASE.md" "docs/ai/DATABASE.md"
+  install_file "skills/database-change/SKILL.md" ".agents/skills/database-change/SKILL.md"
+fi
+
+if [ "$WANT_FRONTEND" -eq 1 ] || [ "$WANT_MOBILE" -eq 1 ]; then
+  install_file "templates/docs-ai/DESIGN.md" "docs/ai/DESIGN.md"
+fi
+
+if [ "$WANT_FRONTEND" -eq 1 ]; then
+  install_file "skills/frontend-ui/SKILL.md" ".agents/skills/frontend-ui/SKILL.md"
+  install_file "skills/frontend-ui/references/layout-responsive.md" ".agents/skills/frontend-ui/references/layout-responsive.md"
+  install_file "skills/frontend-ui/references/animations-motion.md" ".agents/skills/frontend-ui/references/animations-motion.md"
+fi
+
+if [ "$WANT_MOBILE" -eq 1 ]; then
+  install_file "skills/mobile-ui/SKILL.md" ".agents/skills/mobile-ui/SKILL.md"
+  install_file "skills/mobile-ui/references/mobile-motion-layout.md" ".agents/skills/mobile-ui/references/mobile-motion-layout.md"
+fi
 
 if [ "$INCLUDE_CLAUDE" -eq 1 ]; then
   install_file "templates/root/CLAUDE.md" "CLAUDE.md"

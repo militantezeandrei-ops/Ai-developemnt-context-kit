@@ -26,6 +26,7 @@ Minimize token usage by loading only the tier required for the current task:
 | Feature scope or acceptance criteria | `docs/ai/REQUIREMENTS.md` |
 | System boundaries, modules, or data flow | `docs/ai/ARCHITECTURE.md` |
 | Schema, migrations, queries, or models | `docs/ai/DATABASE.md` *(if present)* |
+| UI, layout, design tokens, or motion | `docs/ai/DESIGN.md` *(if present)* |
 | Past architectural choices or trade-offs | `docs/ai/DECISIONS.md` |
 
 ## Token-Efficiency Rules

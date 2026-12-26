@@ -3,25 +3,24 @@
   Apply the AI Development Context Kit to a new or existing project (Antigravity-ready).
 
 .DESCRIPTION
-  Works both as a remote one-liner from GitHub and directly from a local clone.
-  Installs AGENTS.md, .aiignore, tiered docs/ai/* templates, trigger prompts,
-  and progressive-disclosure skills into .agents/skills/*.
+  Works both as a remote one-liner from GitHub (PowerShell or wrapped from CMD)
+  and directly from a local clone. Supports single or comma-separated profiles
+  (core, frontend, mobile, backend, fullstack).
 
 .EXAMPLE
-  # Remote one-liner (default: core profile in current directory)
-  irm https://raw.githubusercontent.com/militantezeandrei-ops/Ai-developemnt-context-kit/main/scripts/apply.ps1 | iex
+  # Works in BOTH Command Prompt (CMD) and PowerShell:
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/militantezeandrei-ops/Ai-developemnt-context-kit/main/scripts/apply.ps1 | iex"
 
 .EXAMPLE
-  # Remote one-liner with profile
-  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/militantezeandrei-ops/Ai-developemnt-context-kit/main/scripts/apply.ps1))) -Profile fullstack
+  # With profile (single or comma-separated, e.g. mobile or backend,mobile):
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/militantezeandrei-ops/Ai-developemnt-context-kit/main/scripts/apply.ps1))) -Profile mobile"
 
 .EXAMPLE
-  # Local clone usage
-  .\scripts\apply.ps1 -Target "C:\path\to\project" -Profile fullstack -IncludeClaude
+  # Local clone usage:
+  .\scripts\apply.ps1 -Target "C:\path\to\project" -Profile "backend,mobile" -IncludeClaude
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('core', 'fullstack', 'backend', 'frontend')]
     [string]$Profile = $(if ($env:AI_KIT_PROFILE) { $env:AI_KIT_PROFILE } else { 'core' }),
 
     [string]$Target = $(if ($env:AI_KIT_TARGET) { $env:AI_KIT_TARGET } else { (Get-Location).Path }),
@@ -70,27 +69,29 @@ function Get-KitText {
 }
 
 $Manifest = Get-KitText -RelativePath 'kit.json' | ConvertFrom-Json
+$ValidProfiles = @($Manifest.profiles.PSObject.Properties.Name)
 
 if ($ListProfiles) {
     Write-Host "Available profiles ($($Manifest.name) v$($Manifest.version)):" -ForegroundColor Cyan
     foreach ($Prop in $Manifest.profiles.PSObject.Properties) {
         Write-Host ("  - {0,-10} {1}" -f $Prop.Name, $Prop.Value.description)
     }
+    Write-Host "  Tip: Combine profiles with commas, e.g. -Profile backend,mobile" -ForegroundColor DarkGray
     return
 }
 
-function Resolve-ProfileFiles {
+function Resolve-SingleProfileFiles {
     param([Parameter(Mandatory)][string]$ProfileName)
-    $ProfileObj = $Manifest.profiles.$ProfileName
-    if (-not $ProfileObj) {
-        throw "Unknown profile '$ProfileName'. Valid profiles: core, fullstack, backend, frontend."
+    if ($ValidProfiles -notcontains $ProfileName) {
+        throw "Unknown profile '$ProfileName'. Valid profiles: $($ValidProfiles -join ', ')."
     }
 
+    $ProfileObj = $Manifest.profiles.$ProfileName
     $Ordered = New-Object System.Collections.Generic.List[object]
     $SeenDest = @{}
 
     if ($ProfileObj.PSObject.Properties.Name -contains 'extends' -and $ProfileObj.extends) {
-        foreach ($ParentItem in (Resolve-ProfileFiles -ProfileName $ProfileObj.extends)) {
+        foreach ($ParentItem in (Resolve-SingleProfileFiles -ProfileName $ProfileObj.extends)) {
             $Ordered.Add($ParentItem)
             $SeenDest[$ParentItem.dest] = $true
         }
@@ -106,14 +107,33 @@ function Resolve-ProfileFiles {
     return $Ordered
 }
 
+$RequestedProfiles = @(
+    $Profile -split ',' |
+    ForEach-Object { $_.Trim().ToLowerInvariant() } |
+    Where-Object { $_ -ne '' }
+)
+if ($RequestedProfiles.Count -eq 0) {
+    $RequestedProfiles = @('core')
+}
+
 $FilesToInstall = New-Object System.Collections.Generic.List[object]
-foreach ($Item in (Resolve-ProfileFiles -ProfileName $Profile)) {
-    $FilesToInstall.Add($Item)
+$GlobalSeen = @{}
+
+foreach ($P in $RequestedProfiles) {
+    foreach ($Item in (Resolve-SingleProfileFiles -ProfileName $P)) {
+        if (-not $GlobalSeen.ContainsKey($Item.dest)) {
+            $FilesToInstall.Add($Item)
+            $GlobalSeen[$Item.dest] = $true
+        }
+    }
 }
 
 if ($IncludeClaude -and $Manifest.optional.claude) {
     foreach ($Item in $Manifest.optional.claude) {
-        $FilesToInstall.Add($Item)
+        if (-not $GlobalSeen.ContainsKey($Item.dest)) {
+            $FilesToInstall.Add($Item)
+            $GlobalSeen[$Item.dest] = $true
+        }
     }
 }
 
@@ -129,7 +149,7 @@ if (-not (Test-Path -LiteralPath $TargetPath)) {
 $SourceMode = if ($LocalRoot) { "local ($LocalRoot)" } else { "remote ($RepoSlug@$Ref)" }
 Write-Host "Applying AI Development Context Kit" -ForegroundColor Cyan
 Write-Host "  Source:  $SourceMode"
-Write-Host "  Profile: $Profile"
+Write-Host "  Profile: $($RequestedProfiles -join ', ')"
 Write-Host "  Target:  $TargetPath"
 if ($DryRun) { Write-Host "  Mode:    DRY RUN (no files will be written)" -ForegroundColor Yellow }
 Write-Host ""

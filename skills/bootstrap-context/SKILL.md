@@ -29,6 +29,7 @@ Populate `AGENTS.md` and `docs/ai/*` concisely so future sessions never waste to
 4. **Fill Tier 3 Only Where Evidence Exists**
    - `docs/ai/ARCHITECTURE.md` (max 100 lines): module boundaries, primary data flow, external integrations.
    - `docs/ai/DATABASE.md` (if present, max 80 lines): link to schema/migrations paths and list core entities; never paste raw SQL DDL.
+   - `docs/ai/DESIGN.md` (if present, max 80 lines): link to theme/token files, UI library, typography, and motion config; leave clean `TODO`s for unchosen brand tokens.
    - `docs/ai/REQUIREMENTS.md` & `docs/ai/DECISIONS.md`: populate only confirmed facts; leave clean `TODO` markers for business requirements not inferable from code.
 
 5. **Initialize Tier 1 (`docs/ai/HANDOFF.md` & `docs/ai/TASKS.md`)**
