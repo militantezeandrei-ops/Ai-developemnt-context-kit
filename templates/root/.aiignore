@@ -1,0 +1,59 @@
+# Paths AI agents must never read unless explicitly requested.
+# Prevents accidental token spikes from lockfiles, build outputs, and vendor trees.
+
+# Package & dependency trees
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+
+# Lockfiles
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lock
+bun.lockb
+Cargo.lock
+poetry.lock
+uv.lock
+Pipfile.lock
+composer.lock
+Gemfile.lock
+go.sum
+
+# Build, bundle, and cache artifacts
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.output/
+.turbo/
+.cache/
+.parcel-cache/
+target/
+bin/
+obj/
+coverage/
+*.min.js
+*.min.css
+*.map
+
+# VCS, logs, binaries, and large fixtures
+.git/
+*.log
+*.sqlite
+*.db
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.pdf
+*.zip
+*.tar.gz

@@ -1,0 +1,59 @@
+{
+  "name": "ai-development-context-kit",
+  "version": "1.0.0",
+  "repository": "militantezeandrei-ops/Ai-developemnt-context-kit",
+  "defaultBranch": "main",
+  "defaultProfile": "core",
+  "profiles": {
+    "core": {
+      "description": "Minimal stack-agnostic kit for maximum token efficiency (CLI, libs, services, scripts).",
+      "files": [
+        { "src": "templates/root/AGENTS.md", "dest": "AGENTS.md" },
+        { "src": "templates/root/.aiignore", "dest": ".aiignore" },
+        { "src": "templates/docs-ai/HANDOFF.md", "dest": "docs/ai/HANDOFF.md" },
+        { "src": "templates/docs-ai/TASKS.md", "dest": "docs/ai/TASKS.md" },
+        { "src": "templates/docs-ai/CODEBASE_MAP.md", "dest": "docs/ai/CODEBASE_MAP.md" },
+        { "src": "templates/docs-ai/ARCHITECTURE.md", "dest": "docs/ai/ARCHITECTURE.md" },
+        { "src": "templates/docs-ai/REQUIREMENTS.md", "dest": "docs/ai/REQUIREMENTS.md" },
+        { "src": "templates/docs-ai/DECISIONS.md", "dest": "docs/ai/DECISIONS.md" },
+        { "src": "prompts/initialize-project.md", "dest": "docs/ai/prompts/initialize-project.md" },
+        { "src": "prompts/start-session.md", "dest": "docs/ai/prompts/start-session.md" },
+        { "src": "prompts/end-session.md", "dest": "docs/ai/prompts/end-session.md" },
+        { "src": "skills/bootstrap-context/SKILL.md", "dest": ".agents/skills/bootstrap-context/SKILL.md" },
+        { "src": "skills/implement-feature/SKILL.md", "dest": ".agents/skills/implement-feature/SKILL.md" },
+        { "src": "skills/debug-issue/SKILL.md", "dest": ".agents/skills/debug-issue/SKILL.md" },
+        { "src": "skills/testing/SKILL.md", "dest": ".agents/skills/testing/SKILL.md" },
+        { "src": "skills/session-handoff/SKILL.md", "dest": ".agents/skills/session-handoff/SKILL.md" }
+      ]
+    },
+    "frontend": {
+      "description": "Core kit + frontend UI workflow skill.",
+      "extends": "core",
+      "files": [
+        { "src": "skills/frontend-ui/SKILL.md", "dest": ".agents/skills/frontend-ui/SKILL.md" }
+      ]
+    },
+    "backend": {
+      "description": "Core kit + database context template and database change skill.",
+      "extends": "core",
+      "files": [
+        { "src": "templates/docs-ai/DATABASE.md", "dest": "docs/ai/DATABASE.md" },
+        { "src": "skills/database-change/SKILL.md", "dest": ".agents/skills/database-change/SKILL.md" }
+      ]
+    },
+    "fullstack": {
+      "description": "Core kit + database context, database change skill, and frontend UI skill.",
+      "extends": "core",
+      "files": [
+        { "src": "templates/docs-ai/DATABASE.md", "dest": "docs/ai/DATABASE.md" },
+        { "src": "skills/database-change/SKILL.md", "dest": ".agents/skills/database-change/SKILL.md" },
+        { "src": "skills/frontend-ui/SKILL.md", "dest": ".agents/skills/frontend-ui/SKILL.md" }
+      ]
+    }
+  },
+  "optional": {
+    "claude": [
+      { "src": "templates/root/CLAUDE.md", "dest": "CLAUDE.md" }
+    ]
+  }
+}
